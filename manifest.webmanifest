@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "캐디머니 - 캐디 수입 관리",
+  "short_name": "캐디머니",
+  "description": "캐디 근무일, 캐디피, 팁과 월간 수입을 기록하는 앱",
+  "lang": "ko-KR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f8f7",
+  "theme_color": "#087a50",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
