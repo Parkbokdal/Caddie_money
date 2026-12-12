@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>캐디머니 달력</title>
+<style>
+:root{--green:#176b50;--ink:#202824;--muted:#87918c;--line:#edf0ee;--bg:#f7f8f7;--blue:#dcecff;--blueink:#356a9c;--mint:#dff2e8;--mintink:#176b50;--purple:#eee5ff;--purpleink:#7051a4;--red:#ffe7e3;--redink:#bd5146}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;padding-bottom:28px}
+header{background:#fff;padding:20px 18px 15px;position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line)}
+.headrow{display:flex;align-items:center;justify-content:space-between;gap:10px}.monthnav{display:flex;align-items:center;gap:12px}.monthnav button{border:0;background:#f1f4f2;border-radius:10px;width:36px;height:36px;font-size:20px;color:#40564b}.monthtitle{font-size:23px;font-weight:850;min-width:112px}.todaybtn{border:1px solid #dce5df;background:#fff;border-radius:10px;padding:8px 12px;font-weight:700;color:var(--green)}
+main{max-width:680px;margin:auto;padding:12px 12px 30px}.weekdays,.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.weekdays{margin:8px 0 5px}.weekdays div{text-align:center;font-size:12px;font-weight:800;color:#737e78;padding:8px 0}.weekdays div:first-child{color:#c45454}.weekdays div:last-child{color:#477eb7}
+.calendar{grid-auto-rows:minmax(86px,1fr)}
+.day{position:relative;border:1px solid transparent;background:#fff;border-radius:10px;min-width:0;min-height:86px;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);cursor:pointer}
+.day.dim{opacity:.32;background:#fafafa}.day.selected{border:2px solid #34433b;padding:7px 3px 5px}.day.today .num{background:#202824;color:white;border-radius:50%;width:24px;height:24px;display:grid;place-items:center}
+.num{font-size:14px;font-weight:750;line-height:24px;height:24px}.state{font-size:10px;font-weight:800;white-space:nowrap;max-width:100%;overflow:hidden}.amount{font-size:9px;color:#65736b;white-space:nowrap;letter-spacing:-.3px}
+.day.one{background:#f1f7ff}.day.one:after,.day.two:after,.day.three:after,.day.off:after{content:"";height:5px;position:absolute;bottom:7px;left:8px;right:8px;border-radius:8px}.day.one:after{background:#9abce7}.day.two{background:#eff8f3}.day.two:after{background:#6cbd98}.day.three{background:#f6f1ff}.day.three:after{background:#ad91df}.day.off{background:#fff3f1}.day.off:after{background:#e5a09a}
+.summary{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;margin-top:17px}.selecteddate{display:flex;align-items:baseline;gap:9px;margin-bottom:13px}.selecteddate strong{font-size:28px}.selecteddate span{font-size:13px;color:var(--muted)}.chips{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 13px}.chip{font-size:11px;font-weight:750;padding:6px 9px;border-radius:20px}.chip.one{background:var(--blue);color:var(--blueink)}.chip.two{background:var(--mint);color:var(--mintink)}.chip.three{background:var(--purple);color:var(--purpleink)}.chip.off{background:var(--red);color:var(--redink)}.entry{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}.entry small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.entry b{white-space:nowrap}.empty{font-size:13px;color:var(--muted);padding:14px 0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.btn{border:0;border-radius:11px;padding:12px;font-weight:800;font-size:13px;background:var(--green);color:white}.btn.light{background:#edf4f0;color:var(--green)}.btn.danger{background:#fff0ed;color:#b74f43}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#77827c;margin:14px 3px 5px}.legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:4px}
+.monthstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px}.stat span{display:block;font-size:10px;color:var(--muted)}.stat b{display:block;font-size:16px;margin-top:4px}
+dialog{border:0;border-radius:18px;width:min(92%,420px);padding:0;box-shadow:0 20px 60px #0003}dialog::backdrop{background:#10231d66}.modal{padding:20px}.modal h2{font-size:18px;margin:0 0 16px}.field{margin:12px 0}.field label{display:block;font-size:12px;font-weight:750;margin-bottom:6px}.field input,.field select{width:100%;border:1px solid #dce5df;border-radius:10px;padding:11px;font:inherit;background:white}.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.modalbuttons{display:flex;gap:8px;margin-top:18px}.modalbuttons button{flex:1}.close{background:#eef1ef;color:#45534b}
+@media(max-width:380px){.day{min-height:75px;padding:5px 1px}.calendar{grid-auto-rows:minmax(75px,1fr)}.amount{font-size:8px}.state{font-size:9px}.monthtitle{font-size:21px}}
+</style>
+</head>
+<body>
+<header><div class="headrow"><div class="monthnav"><button id="prev" aria-label="이전 달">‹</button><div class="monthtitle" id="monthTitle">2026년 12월</div><button id="next" aria-label="다음 달">›</button></div><button class="todaybtn" id="goToday">오늘</button></div></header>
+<main>
+ <div class="weekdays"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
+ <div class="calendar" id="calendar"></div>
+ <div class="legend">
+  <span><i style="background:#9abce7"></i>1근무</span><span><i style="background:#6cbd98"></i>2근무</span><span><i style="background:#ad91df"></i>3근무 이상</span><span><i style="background:#e5a09a"></i>휴무</span>
+ </div>
+ <div class="monthstats">
+  <div class="stat"><span>이번 달 총수입</span><b id="monthIncome">0원</b></div>
+  <div class="stat"><span>이번 달 팁 합계</span><b id="monthTips">0원</b></div>
+  <div class="stat"><span>2인 플레이</span><b id="count2">0회</b></div>
+  <div class="stat"><span>3인 플레이</span><b id="count3">0회</b></div>
+  <div class="stat"><span>4인 플레이</span><b id="count4">0회</b></div>
+  <div class="stat"><span>남자 손님 포함 라운드</span><b id="maleRounds">0회</b></div>
+  <div class="stat"><span>여자 손님 포함 라운드</span><b id="femaleRounds">0회</b></div>
+  <div class="stat"><span>총 근무 라운드</span><b id="totalRounds">0회</b></div>
+ </div>
+ <section class="summary">
+  <div class="selecteddate"><strong id="selectedDay">4</strong><span id="selectedLabel">금요일 · 선택한 날짜</span></div>
+  <div class="chips" id="dayChips"></div>
+  <div id="dayEntries" class="empty">선택한 날짜의 근무 내역이 없습니다.</div>
+  <div class="actions">
+   <button class="btn" id="addWork">＋ 근무 기록 추가</button>
+   <button class="btn light" id="toggleOff">휴무로 표시</button>
+  </div>
+ </section>
+</main>
+<dialog id="workModal"><form class="modal" id="workForm">
+ <h2 id="modalTitle">근무 기록 추가</h2>
+ <div class="field"><label for="workDate">날짜</label><input id="workDate" type="date" required></div>
+ <div class="field"><label for="shift">근무 부</label><select id="shift"><option value="1">1부 · 150,000원</option><option value="2">2부 · 150,000원</option><option value="3">3부 · 160,000원</option></select></div>
+ <div class="field"><label for="tip">팁 (원)</label><input id="tip" type="number" min="0" step="1000" value="0"></div>
+ <div class="field"><label>플레이 인원</label><select id="party"><option value="2">2인 플레이</option><option value="3">3인 플레이</option><option value="4" selected>4인 플레이</option></select></div>
+ <div class="row"><div class="field"><label for="men">남자 손님 (명)</label><input id="men" type="number" min="0" max="4" value="0"></div><div class="field"><label for="women">여자 손님 (명)</label><input id="women" type="number" min="0" max="4" value="4"></div></div>
+ <div class="field"><label for="memo">메모</label><input id="memo" type="text" maxlength="80" placeholder="선택 입력"></div>
+ <div class="modalbuttons"><button type="button" class="btn close" id="cancel">취소</button><button type="submit" class="btn">저장</button></div>
+</form></dialog>
+<script>
+const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0'), fmt=n=>(+n||0).toLocaleString('ko-KR')+'원';
+const now=new Date();let view=new Date(now.getFullYear(),now.getMonth(),1), selected=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+let records=JSON.parse(localStorage.getItem('caddieCalendarRecords')||'[]');
+let rests=JSON.parse(localStorage.getItem('caddieCalendarRests')||'[]');
+let editId=null;
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+function persist(){localStorage.setItem('caddieCalendarRecords',JSON.stringify(records));localStorage.setItem('caddieCalendarRests',JSON.stringify(rests))}
+function monthRecords(y,m){return records.filter(r=>{let d=new Date(r.date+'T12:00:00');return d.getFullYear()===y&&d.getMonth()===m})}
+function dayRecords(k){return records.filter(r=>r.date===k).sort((a,b)=>a.shift-b.shift)}
+function draw(){
+ const y=view.getFullYear(),m=view.getMonth(),first=new Date(y,m,1),start=new Date(y,m,1-first.getDay()),days=new Date(y,m+1,0).getDate();
+ $('monthTitle').textContent=y+'년 '+(m+1)+'월';
+ let out='';
+ for(let i=0;i<42;i++){
+  let d=new Date(start);d.setDate(start.getDate()+i);let k=key(d),arr=dayRecords(k),n=arr.length,total=arr.reduce((s,r)=>s+r.wage+r.tip,0),isRest=rests.includes(k)&&!n;
+  let cls=d.getMonth()!==m?'dim ':'';if(k===key(selected))cls+='selected ';if(k===key(now))cls+='today ';
+  if(n===1)cls+='one';else if(n===2)cls+='two';else if(n>=3)cls+='three';else if(isRest)cls+='off';
+  let state=n===1?'1근무':n===2?'2근무':n>=3?n+'근무':isRest?'휴무':'';
+  out+=`<button class="day ${cls}" data-date="${k}"><span class="num">${d.getDate()}</span><span class="state">${state}</span>${n?`<span class="amount">${fmt(total)}</span>`:''}</button>`;
+ }
+ $('calendar').innerHTML=out;
+ $('calendar').querySelectorAll('.day').forEach(b=>b.addEventListener('click',()=>{selected=new Date(b.dataset.date+'T12:00:00');draw()}));
+ const arr=monthRecords(y,m);
+ $('monthIncome').textContent=fmt(arr.reduce((s,r)=>s+r.wage+r.tip,0));
+ $('monthTips').textContent=fmt(arr.reduce((s,r)=>s+r.tip,0));
+ $('count2').textContent=arr.filter(r=>+r.party===2).length+'회';
+ $('count3').textContent=arr.filter(r=>+r.party===3).length+'회';
+ $('count4').textContent=arr.filter(r=>+r.party===4).length+'회';
+ $('maleRounds').textContent=arr.filter(r=>+r.men>0).length+'회';
+ $('femaleRounds').textContent=arr.filter(r=>+r.women>0).length+'회';
+ $('totalRounds').textContent=arr.length+'회';
+ renderSelected();
+}
+function renderSelected(){
+ const k=key(selected),arr=dayRecords(k),n=arr.length,total=arr.reduce((s,r)=>s+r.wage+r.tip,0),isRest=rests.includes(k)&&!n;
+ $('selectedDay').textContent=selected.getDate();
+ $('selectedLabel').textContent=['일요일','월요일','화요일','수요일','목요일','금요일','토요일'][selected.getDay()]+' · '+selected.getFullYear()+'년 '+(selected.getMonth()+1)+'월';
+ $('dayChips').innerHTML=n?`<span class="chip ${n===1?'one':n===2?'two':'three'}">${n}근무</span><span class="chip">${fmt(total)} 수입</span>`:isRest?'<span class="chip off">휴무</span>':'<span class="chip">미기록</span>';
+ $('dayEntries').innerHTML=arr.length?arr.map(r=>`<div class="entry"><div><b>${r.shift}부 · ${r.party}인 플레이</b><small>남 ${r.men}명 · 여 ${r.women}명${r.memo?' · '+safe(r.memo):''}</small><small>캐디피 ${fmt(r.wage)} · 팁 ${fmt(r.tip)}</small></div><div><b>${fmt(r.wage+r.tip)}</b><small><a href="#" data-edit="${r.id}">수정</a> · <a href="#" data-del="${r.id}">삭제</a></small></div></div>`).join(''):'<div class="empty">'+(isRest?'오늘은 휴무로 표시되어 있어요.':'근무 내역이 없어요. 휴무이거나 아직 기록하지 않은 날이에요.')+'</div>';
+ $('dayEntries').querySelectorAll('[data-edit]').forEach(a=>a.onclick=e=>{e.preventDefault();openEdit(+a.dataset.edit)});
+ $('dayEntries').querySelectorAll('[data-del]').forEach(a=>a.onclick=e=>{e.preventDefault();if(confirm('이 근무 기록을 삭제할까요?')){records=records.filter(r=>r.id!==+a.dataset.del);persist();draw()}});
+ $('toggleOff').textContent=isRest?'휴무 표시 해제':'휴무로 표시';
+}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openNew(){editId=null;$('modalTitle').textContent='근무 기록 추가';$('workForm').reset();$('workDate').value=key(selected);$('tip').value=0;$('workModal').showModal()}
+function openEdit(id){let r=records.find(x=>x.id===id);if(!r)return;editId=id;$('modalTitle').textContent='근무 기록 수정';$('workDate').value=r.date;$('shift').value=r.shift;$('tip').value=r.tip;$('party').value=r.party;$('men').value=r.men;$('women').value=r.women;$('memo').value=r.memo||'';$('workModal').showModal()}
+$('workForm').addEventListener('submit',e=>{e.preventDefault();let party=+$('party').value,men=+$('men').value,women=+$('women').value;if(men+women!==party){alert('남자 손님과 여자 손님 수의 합을 플레이 인원과 맞춰주세요.');return}
+let shift=+$('shift').value,item={id:editId??Date.now(),date:$('workDate').value,shift,wage:shift===3?160000:150000,tip:+$('tip').value||0,party,men,women,memo:$('memo').value.trim()};
+if(editId!==null)records=records.map(r=>r.id===editId?item:r);else records.push(item);
+rests=rests.filter(k=>k!==item.date);persist();selected=new Date(item.date+'T12:00:00');view=new Date(selected.getFullYear(),selected.getMonth(),1);$('workModal').close();draw()});
+$('addWork').onclick=openNew;$('cancel').onclick=()=>$('workModal').close();
+$('toggleOff').onclick=()=>{let k=key(selected);if(dayRecords(k).length){alert('근무 기록이 있는 날은 휴무로 표시할 수 없어요. 먼저 근무 기록을 삭제해주세요.');return}if(rests.includes(k))rests=rests.filter(x=>x!==k);else rests.push(k);persist();draw()};
+$('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);selected=new Date(view.getFullYear(),view.getMonth(),1);draw()};
+$('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);selected=new Date(view.getFullYear(),view.getMonth(),1);draw()};
+$('goToday').onclick=()=>{view=new Date(now.getFullYear(),now.getMonth(),1);selected=new Date(now);draw()};
+draw();
+</script>
+</body></html>
